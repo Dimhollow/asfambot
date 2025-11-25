@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AsFam Automation Dashboard</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 30px;
+      }
+
+      .header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        opacity: 0.9;
+        font-size: 1.1em;
+      }
+
+      .dashboard {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+
+      .card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      .card h2 {
+        color: #1e3c72;
+        margin-bottom: 20px;
+        font-size: 1.5em;
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 10px;
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        color: #333;
+        font-weight: 500;
+      }
+
+      .form-group input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: border-color 0.3s;
+      }
+
+      .form-group input:focus {
+        outline: none;
+        border-color: #2a5298;
+      }
+
+      .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        width: 100%;
+        margin-top: 10px;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(30, 60, 114, 0.5);
+      }
+
+      .btn-success {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+      }
+
+      .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(17, 153, 142, 0.4);
+      }
+
+      .btn-warning {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+      }
+
+      .btn-warning:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .file-upload {
+        border: 2px dashed #2a5298;
+        border-radius: 8px;
+        padding: 30px;
+        text-align: center;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .file-upload:hover {
+        background: #f8f9ff;
+      }
+
+      .file-upload input[type="file"] {
+        display: none;
+      }
+
+      .file-upload-label {
+        color: #1e3c72;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .status-box {
+        background: #f5f8fc;
+        border-left: 4px solid #2a5298;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+      }
+
+      .status-box.success {
+        background: #f0fff4;
+        border-left-color: #38ef7d;
+      }
+
+      .status-box.error {
+        background: #fff5f5;
+        border-left-color: #f5576c;
+      }
+
+      .status-box.running {
+        background: #fffaf0;
+        border-left-color: #ffa500;
+      }
+
+      .progress-list {
+        max-height: 300px;
+        overflow-y: auto;
+        margin-top: 15px;
+      }
+
+      .progress-item {
+        padding: 10px;
+        background: white;
+        margin-bottom: 8px;
+        border-radius: 8px;
+        border-left: 3px solid #2a5298;
+      }
+
+      .alert {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        display: none;
+      }
+
+      .alert.success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+
+      .alert.error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+
+      .alert.show {
+        display: block;
+      }
+
+      .datetime-input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+
+      .info-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 10px;
+      }
+
+      .info-badge.configured {
+        background: #d4edda;
+        color: #155724;
+      }
+
+      .info-badge.not-configured {
+        background: #f8d7da;
+        color: #721c24;
+      }
+
+      .loading-spinner {
+        display: none;
+        text-align: center;
+        padding: 40px 20px;
+        background: linear-gradient(135deg, #1e3c7215 0%, #2a529815 100%);
+        border-radius: 15px;
+        animation: glow 2s ease-in-out infinite;
+      }
+
+      .loading-spinner.show {
+        display: block;
+      }
+
+      .loading-spinner .loading-logo {
+        width: 150px;
+        height: 150px;
+        animation: pulse 2s ease-in-out infinite;
+        margin: 0 auto 20px auto;
+      }
+
+      .loading-spinner .loading-text {
+        margin-top: 20px;
+        font-weight: 700;
+        font-size: 1.4em;
+        color: #1e3c72;
+        text-shadow: 0 2px 10px rgba(30, 60, 114, 0.3);
+      }
+
+      .loading-spinner .loading-brand {
+        margin-top: 10px;
+        font-size: 1.1em;
+        font-weight: 600;
+        color: #2a5298;
+        letter-spacing: 1px;
+      }
+
+      .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #2a5298;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 1;
+          filter: drop-shadow(0 0 20px rgba(30, 60, 114, 0.6));
+        }
+        50% {
+          transform: scale(1.15);
+          opacity: 0.9;
+          filter: drop-shadow(0 0 40px rgba(42, 82, 152, 0.9));
+        }
+      }
+
+      @keyframes glow {
+        0%,
+        100% {
+          box-shadow: 0 0 30px rgba(30, 60, 114, 0.4);
+        }
+        50% {
+          box-shadow: 0 0 60px rgba(42, 82, 152, 0.8);
+        }
+      }
+
+      /* Professional footer styling */
+      .footer {
+        text-align: center;
+        color: white;
+        padding: 30px 20px;
+        margin-top: 40px;
+        opacity: 0.9;
+      }
+
+      .footer img {
+        width: 60px;
+        height: 60px;
+        margin-bottom: 10px;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+      }
+
+      .footer p {
+        margin: 5px 0;
+        font-size: 0.9em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header" style="padding-top: 40px">
+        <h1>AsFam Automatisierungs-Dashboard</h1>
+        <p>Automatisiertes VeruA Dateneingabesystem</p>
+        <p style="font-size: 0.9em; opacity: 0.8; margin-top: 5px">
+          Powered by Soft1 GmbH
+        </p>
+      </div>
+
+      <div class="dashboard">
+        <!-- Configuration Card -->
+        <div class="card">
+          <h2>⚙️ Konfiguration</h2>
+          <div id="config-alert" class="alert"></div>
+
+          <!-- Collapsed Summary View -->
+          <div id="config-summary" style="display: none">
+            <div class="status-box success">
+              <div style="margin-bottom: 10px">
+                <strong>✓ Konfiguration gespeichert</strong>
+              </div>
+              <div style="font-size: 14px; color: #666; margin-bottom: 5px">
+                🌐 Website: <span id="summary-url"></span>
+              </div>
+              <div style="font-size: 14px; color: #666; margin-bottom: 5px">
+                👤 Benutzer A: <span id="summary-user-a"></span>
+              </div>
+              <div style="font-size: 14px; color: #666">
+                👥 Benutzer B/C: <span id="summary-user-bc"></span>
+              </div>
+            </div>
+            <button
+              class="btn btn-primary"
+              onclick="toggleConfigForm()"
+              style="margin-top: 15px"
+            >
+              ✏️ Konfiguration bearbeiten
+            </button>
+          </div>
+
+          <!-- Expanded Form View -->
+          <div id="config-form">
+            <div class="form-group">
+              <label>Website URL</label>
+              <input
+                type="url"
+                id="website-url"
+                placeholder="https://asfam.verua.ch"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Benutzer A Benutzername (Tarif A)</label>
+              <input
+                type="text"
+                id="user-a-username"
+                placeholder="Benutzername"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Benutzer A Passwort (Tarif A)</label>
+              <input
+                type="password"
+                id="user-a-password"
+                placeholder="Passwort"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Benutzer B/C Benutzername (Tarif B & C)</label>
+              <input
+                type="text"
+                id="user-bc-username"
+                placeholder="Benutzername"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Benutzer B/C Passwort (Tarif B & C)</label>
+              <input
+                type="password"
+                id="user-bc-password"
+                placeholder="Passwort"
+              />
+            </div>
+
+            <button class="btn btn-primary" onclick="saveConfig()">
+              💾 Konfiguration speichern
+            </button>
+
+            <div
+              id="config-status"
+              class="info-badge not-configured"
+              style="margin-top: 15px"
+            >
+              Nicht konfiguriert
+            </div>
+          </div>
+        </div>
+
+        <!-- File Upload Card -->
+        <div class="card">
+          <h2>📁 Excel-Datei hochladen</h2>
+          <div id="upload-alert" class="alert"></div>
+
+          <div
+            class="file-upload"
+            onclick="document.getElementById('file-input').click()"
+          >
+            <div style="font-size: 48px; margin-bottom: 10px">📄</div>
+            <label class="file-upload-label">
+              Klicken Sie hier, um eine Excel-Datei (.xlsx) hochzuladen
+            </label>
+            <input
+              type="file"
+              id="file-input"
+              accept=".xlsx"
+              onchange="uploadFile()"
+            />
+            <div id="file-name" style="margin-top: 10px; color: #666"></div>
+          </div>
+        </div>
+
+        <!-- Run Automation Card -->
+        <div class="card">
+          <h2>▶️ Automatisierung starten</h2>
+          <div id="run-alert" class="alert"></div>
+
+          <button class="btn btn-success" onclick="runNow()" id="run-now-btn">
+            ▶️ Jetzt starten
+          </button>
+
+          <div style="margin: 20px 0; text-align: center; color: #999">
+            ODER
+          </div>
+
+          <div class="form-group">
+            <label>Für später planen</label>
+            <input
+              type="datetime-local"
+              id="scheduled-time"
+              class="datetime-input"
+            />
+          </div>
+
+          <button
+            class="btn btn-warning"
+            onclick="scheduleRun()"
+            id="schedule-btn"
+          >
+            ⏰ Ausführung planen
+          </button>
+
+          <div
+            id="scheduled-info"
+            class="status-box"
+            style="display: none; margin-top: 15px"
+          >
+            <strong>Geplant für:</strong>
+            <span id="scheduled-time-display"></span>
+            <button
+              class="btn btn-warning"
+              onclick="cancelScheduled()"
+              style="margin-top: 10px"
+            >
+              ❌ Planung abbrechen
+            </button>
+          </div>
+        </div>
+
+        <!-- Status Card -->
+        <div class="card" style="grid-column: 1 / -1">
+          <h2>📊 Automatisierungsstatus</h2>
+
+          <div id="status-display" class="status-box">
+            <strong>Status:</strong> <span id="status-message">Bereit</span>
+          </div>
+
+          <div class="loading-spinner" id="loading-spinner">
+            <img
+              src="/static/images/logo.svg"
+              alt="Soft1 GmbH"
+              class="loading-logo"
+            />
+            <div class="loading-text">⚡ Automatisierung läuft ⚡</div>
+            <div class="loading-brand">SOFT1 GmbH</div>
+            <p style="margin-top: 15px; font-size: 0.95em; color: #888">
+              Professionelle Automatisierung in Bearbeitung...
+            </p>
+          </div>
+
+          <div id="last-run" style="margin-top: 10px; color: #666"></div>
+
+          <div class="progress-list" id="progress-list"></div>
+        </div>
+      </div>
+
+      <!-- Professional Footer -->
+      <div class="footer">
+        <a href="https://soft1.ch"
+          ><img src="/static/images/logo.svg" alt="Soft1 GmbH"
+        /></a>
+        <p><strong>Soft1 GmbH</strong></p>
+        <p>Professionelle Automatisierungslösungen</p>
+        <p style="font-size: 0.85em; margin-top: 15px">
+          © 2025 Soft1 GmbH. Alle Rechte vorbehalten.
+        </p>
+      </div>
+    </div>
+
+    <script>
+      let statusInterval;
+
+      // Load configuration on page load
+      window.onload = function () {
+        loadConfig();
+        startStatusPolling();
+      };
+
+      function loadConfig() {
+        fetch("/api/config")
+          .then((response) => response.json())
+          .then((data) => {
+            document.getElementById("website-url").value =
+              data.website_url || "";
+            document.getElementById("user-a-username").value =
+              data.user_a || "";
+            document.getElementById("user-a-password").value =
+              data.user_a_password || "";
+            document.getElementById("user-bc-username").value =
+              data.user_bc || "";
+            document.getElementById("user-bc-password").value =
+              data.user_bc_password || "";
+
+            const statusBadge = document.getElementById("config-status");
+            // Check if at least the usernames are configured
+            const hasBasicConfig =
+              data.website_url && data.user_a && data.user_bc;
+
+            if (hasBasicConfig) {
+              statusBadge.className = "info-badge configured";
+              statusBadge.textContent = "✓ Konfiguriert";
+
+              // Show summary view if configured
+              updateConfigSummary(data.website_url, data.user_a, data.user_bc);
+              showConfigSummary();
+            } else {
+              statusBadge.className = "info-badge not-configured";
+              statusBadge.textContent = "Nicht konfiguriert";
+
+              // Show form view if not configured
+              showConfigForm();
+            }
+          })
+          .catch((error) => console.error("Error loading config:", error));
+      }
+
+      function toggleConfigForm() {
+        const form = document.getElementById("config-form");
+        const summary = document.getElementById("config-summary");
+
+        if (form.style.display === "none") {
+          showConfigForm();
+        } else {
+          showConfigSummary();
+        }
+      }
+
+      function showConfigForm() {
+        document.getElementById("config-form").style.display = "block";
+        document.getElementById("config-summary").style.display = "none";
+      }
+
+      function showConfigSummary() {
+        document.getElementById("config-form").style.display = "none";
+        document.getElementById("config-summary").style.display = "block";
+      }
+
+      function updateConfigSummary(url, userA, userBC) {
+        document.getElementById("summary-url").textContent =
+          url || "Nicht gesetzt";
+        document.getElementById("summary-user-a").textContent =
+          userA || "Nicht gesetzt";
+        document.getElementById("summary-user-bc").textContent =
+          userBC || "Nicht gesetzt";
+      }
+
+      function saveConfig() {
+        const configData = {
+          website_url: document.getElementById("website-url").value,
+          user_a_username: document.getElementById("user-a-username").value,
+          user_a_password: document.getElementById("user-a-password").value,
+          user_bc_username: document.getElementById("user-bc-username").value,
+          user_bc_password: document.getElementById("user-bc-password").value,
+        };
+
+        fetch("/api/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(configData),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            showAlert(
+              "config-alert",
+              data.message,
+              data.success ? "success" : "error"
+            );
+            if (data.success) {
+              // Update the status badge
+              const statusBadge = document.getElementById("config-status");
+              statusBadge.className = "info-badge configured";
+              statusBadge.textContent = "✓ Konfiguriert";
+
+              // Update summary with the values we just saved
+              updateConfigSummary(
+                configData.website_url,
+                configData.user_a_username,
+                configData.user_bc_username
+              );
+
+              // Show the summary view
+              showConfigSummary();
+
+              // Don't clear password fields - keep them for editing
+            }
+          })
+          .catch((error) => {
+            showAlert("config-alert", "Error saving configuration", "error");
+          });
+      }
+
+      function uploadFile() {
+        const fileInput = document.getElementById("file-input");
+        const file = fileInput.files[0];
+
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            showAlert(
+              "upload-alert",
+              data.message,
+              data.success ? "success" : "error"
+            );
+            if (data.success) {
+              document.getElementById("file-name").textContent =
+                "✓ " + file.name;
+            }
+          })
+          .catch((error) => {
+            showAlert("upload-alert", "Error uploading file", "error");
+          });
+      }
+
+      function runNow() {
+        fetch("/api/run", {
+          method: "POST",
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            showAlert(
+              "run-alert",
+              data.message,
+              data.success ? "success" : "error"
+            );
+          })
+          .catch((error) => {
+            showAlert("run-alert", "Error starting automation", "error");
+          });
+      }
+
+      function scheduleRun() {
+        const scheduledTime = document.getElementById("scheduled-time").value;
+
+        if (!scheduledTime) {
+          showAlert(
+            "run-alert",
+            "Bitte wählen Sie ein Datum und eine Uhrzeit",
+            "error"
+          );
+          return;
+        }
+
+        // Convert to required format
+        const date = new Date(scheduledTime);
+        const formattedTime =
+          date.getFullYear() +
+          "-" +
+          String(date.getMonth() + 1).padStart(2, "0") +
+          "-" +
+          String(date.getDate()).padStart(2, "0") +
+          " " +
+          String(date.getHours()).padStart(2, "0") +
+          ":" +
+          String(date.getMinutes()).padStart(2, "0");
+
+        fetch("/api/schedule", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ scheduled_time: formattedTime }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            showAlert(
+              "run-alert",
+              data.message,
+              data.success ? "success" : "error"
+            );
+          })
+          .catch((error) => {
+            showAlert("run-alert", "Error scheduling automation", "error");
+          });
+      }
+
+      function cancelScheduled() {
+        fetch("/api/cancel", {
+          method: "POST",
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            showAlert("run-alert", data.message, "success");
+          })
+          .catch((error) => {
+            showAlert("run-alert", "Error cancelling schedule", "error");
+          });
+      }
+
+      function startStatusPolling() {
+        statusInterval = setInterval(updateStatus, 2000);
+        updateStatus();
+      }
+
+      function updateStatus() {
+        fetch("/api/status")
+          .then((response) => response.json())
+          .then((data) => {
+            // Update status message
+            document.getElementById("status-message").textContent =
+              data.status_message;
+
+            // Update status box styling
+            const statusBox = document.getElementById("status-display");
+            statusBox.className = "status-box";
+            if (data.running) {
+              statusBox.classList.add("running");
+              document.getElementById("loading-spinner").classList.add("show");
+            } else {
+              document
+                .getElementById("loading-spinner")
+                .classList.remove("show");
+              if (
+                data.status_message.includes("successfully") ||
+                data.status_message.includes("completed")
+              ) {
+                statusBox.classList.add("success");
+              } else if (
+                data.status_message.includes("Error") ||
+                data.status_message.includes("failed")
+              ) {
+                statusBox.classList.add("error");
+              }
+            }
+
+            // Update last run
+            if (data.last_run) {
+              document.getElementById("last-run").textContent =
+                "🕐 Letzte Ausführung: " + data.last_run;
+            }
+
+            // Update progress
+            const progressList = document.getElementById("progress-list");
+            progressList.innerHTML = "";
+            if (data.progress && data.progress.length > 0) {
+              data.progress.forEach((item) => {
+                const div = document.createElement("div");
+                div.className = "progress-item";
+                div.textContent = item;
+                progressList.appendChild(div);
+              });
+            }
+
+            // Update scheduled info
+            const scheduledInfo = document.getElementById("scheduled-info");
+            if (data.scheduled && data.scheduled_time) {
+              scheduledInfo.style.display = "block";
+              document.getElementById("scheduled-time-display").textContent =
+                data.scheduled_time;
+            } else {
+              scheduledInfo.style.display = "none";
+            }
+
+            // Disable/enable buttons
+            document.getElementById("run-now-btn").disabled = data.running;
+            document.getElementById("schedule-btn").disabled = data.running;
+          })
+          .catch((error) => console.error("Error fetching status:", error));
+      }
+
+      function showAlert(elementId, message, type) {
+        const alert = document.getElementById(elementId);
+        alert.textContent = message;
+        alert.className = "alert " + type + " show";
+
+        setTimeout(() => {
+          alert.classList.remove("show");
+        }, 5000);
+      }
+    </script>
+  </body>
+</html>

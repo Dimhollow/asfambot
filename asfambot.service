@@ -1,0 +1,20 @@
+[Unit]
+Description=AsFam Automation Flask Application
+After=network.target
+
+[Service]
+Type=simple
+User=administrator
+Group=administrator
+WorkingDirectory=/home/administrator/asfambot
+Environment="PATH=/home/administrator/asfambot/venv/bin"
+Environment="LANG=de_CH.UTF-8"
+Environment="LANGUAGE=de_CH:de:en"
+Environment="LC_ALL=de_CH.UTF-8"
+Environment="TZ=Europe/Zurich"
+ExecStart=/home/administrator/asfambot/venv/bin/python3 /home/administrator/asfambot/app.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

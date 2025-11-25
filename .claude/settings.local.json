@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(apt-get purge:*)",
+      "Bash(sudo apt-get purge:*)",
+      "Bash(systemctl status:*)",
+      "Bash(dpkg:*)",
+      "Bash(systemctl stop:*)",
+      "Bash(systemctl disable:*)",
+      "Bash(sudo apt-get:*)",
+      "Bash(sudo rm:*)",
+      "Bash(sudo find:*)",
+      "Bash(docker --version:*)",
+      "Bash(containerd --version:*)",
+      "Bash(systemctl list-units:*)",
+      "Bash(ip link:*)",
+      "Bash(sudo ip link:*)",
+      "Bash(sudo dpkg:*)",
+      "Bash(google-chrome:*)",
+      "Bash(/opt/google/chrome/chrome:*)",
+      "Bash(find:*)",
+      "Bash(ldd:*)",
+      "Bash(apt-get install:*)",
+      "Bash(pkill:*)",
+      "Bash(source venv/bin/activate)",
+      "Bash(python3:*)",
+      "Bash(readlink:*)",
+      "Bash(test:*)",
+      "Bash(cat:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(unzip:*)",
+      "Bash(chmod:*)",
+      "Bash(sudo mv:*)",
+      "Bash(/usr/local/bin/chromedriver:*)",
+      "Bash(/home/administrator/asfambot/chromedriver:*)",
+      "Bash(sed:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
